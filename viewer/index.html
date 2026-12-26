@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>평면 워크스루</title>
+<meta name="claude:search" content="평면도 한 장을 3D 집으로 바꿔 안팎을 돌아다니며 보는 뷰어입니다. 외부, 돌하우스, 평면 보기와 걷기, 자동 투어를 고르고 평면도 이미지를 올리면 Claude가 방과 문, 창을 읽어 3D로 만듭니다. 왼쪽은 3D 화면, 오른쪽은 공간별 바닥·벽 면적 표와 평면 데이터 편집 칸입니다. 3D floor plan walkthrough, interior viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout: one screen. 3D scene fills the left, a drafting-sheet panel sits on the right (a bottom sheet on phones). */
+  :root {
+    --paper: #f4f6f8;
+    --surface: #ffffff;
+    --ink: #17212b;
+    --muted: #5d6b79;
+    --line: #d5dce3;
+    --accent: #1f5fae;
+    --accent-ink: #ffffff;
+    --good: #1c7a4d;
+    --bad: #b3352b;
+    --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #10161c; --surface: #18212a; --ink: #e6ecf2; --muted: #9aa8b6; --line: #2c3945;
+      --accent: #6ea8ec; --accent-ink: #0c1620; --good: #62c492; --bad: #f08a80;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #10161c; --surface: #18212a; --ink: #e6ecf2; --muted: #9aa8b6; --line: #2c3945;
+    --accent: #6ea8ec; --accent-ink: #0c1620; --good: #62c492; --bad: #f08a80;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--paper); color: var(--ink); font: 14px/1.5 var(--font-body); display: flex; flex-direction: column; overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .title { display: flex; align-items: baseline; gap: 10px; min-width: 0; margin-right: auto; }
+  h1 { font-size: 16px; font-weight: 600; margin: 0; white-space: nowrap; }
+  #plan-name { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge { font: 500 11px var(--font-mono); padding: 1px 6px; border: 1px solid var(--line); border-radius: 3px; color: var(--muted); white-space: nowrap; }
+
+  .modes { display: flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .modes button { background: var(--surface); border: 0; border-right: 1px solid var(--line); padding: 6px 12px; white-space: nowrap; }
+  .modes button:last-child { border-right: 0; }
+  .modes button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+  .primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 500; white-space: nowrap; }
+  .plain { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; }
+  #panel-toggle { display: none; }
+
+  main { flex: 1; min-height: 0; display: flex; }
+  .stage { position: relative; flex: 1; min-width: 0; }
+  #scene { display: block; width: 100%; height: 100%; touch-action: none; }
+  #hint { position: absolute; left: 16px; bottom: 16px; max-width: calc(100% - 32px); padding: 6px 10px; border-radius: 6px; background: rgba(16, 22, 28, 0.72); color: #fff; font-size: 13px; pointer-events: none; }
+  #pad { position: absolute; right: 16px; bottom: 16px; display: grid; grid-template-columns: repeat(3, 48px); grid-template-rows: repeat(2, 48px); gap: 6px; }
+  #pad[hidden] { display: none; }
+  #pad button { border: 0; border-radius: 8px; background: rgba(16, 22, 28, 0.72); color: #fff; font-size: 18px; touch-action: none; user-select: none; }
+  #pad [data-key="ArrowUp"] { grid-column: 2; }
+  #pad [data-key="ArrowLeft"] { grid-column: 1; grid-row: 2; }
+  #pad [data-key="ArrowDown"] { grid-column: 2; grid-row: 2; }
+  #pad [data-key="ArrowRight"] { grid-column: 3; grid-row: 2; }
+
+  #panel { width: 340px; flex: none; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--line); padding: 16px; display: flex; flex-direction: column; gap: 20px; }
+  section { display: flex; flex-direction: column; gap: 8px; }
+  h2 { font-size: 13px; font-weight: 600; margin: 0; letter-spacing: 0.02em; }
+  .note { color: var(--muted); font-size: 12.5px; margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 5px 0 5px 8px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  th { font: 500 11px var(--font-mono); color: var(--muted); }
+  td:not(:first-child), tfoot td { font-family: var(--font-mono); font-size: 13px; }
+  tfoot td { font-weight: 500; border-bottom: 0; border-top: 1px solid var(--ink); }
+  tfoot td:first-child { font-family: var(--font-body); }
+  .room-link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+  #plan-thumb { max-width: 100%; max-height: 160px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  #plan-thumb[hidden] { display: none; }
+  textarea { width: 100%; height: 220px; resize: vertical; font: 12px/1.5 var(--font-mono); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px; white-space: pre; overflow: auto; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .msg { font-size: 12.5px; margin: 0; color: var(--muted); min-height: 1.2em; }
+  .msg.ok { color: var(--good); }
+  .msg.bad { color: var(--bad); }
+
+  @media (max-width: 760px) {
+    header { padding: 8px 16px; }
+    .modes { order: 3; width: 100%; overflow-x: auto; }
+    .modes button { flex: 1; padding: 8px 6px; }
+    #panel-toggle { display: inline-block; }
+    main { position: relative; }
+    #panel { position: absolute; inset: auto 0 0 0; width: auto; max-height: 62%; border-left: 0; border-top: 1px solid var(--line); display: none; }
+    #panel.open { display: flex; }
+    #hint { bottom: auto; top: 12px; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>평면 워크스루</h1>
+    <span id="plan-name"></span>
+    <span class="badge" id="sample-badge">예시</span>
+  </div>
+  <div class="modes" role="group" aria-label="보기 방식">
+    <button type="button" id="mode-exterior" aria-pressed="true">외부</button>
+    <button type="button" id="mode-doll" aria-pressed="false">돌하우스</button>
+    <button type="button" id="mode-top" aria-pressed="false">평면</button>
+    <button type="button" id="mode-walk" aria-pressed="false">걷기</button>
+    <button type="button" id="mode-tour" aria-pressed="false">자동 투어</button>
+  </div>
+  <button type="button" class="primary" id="upload">평면도 올리기</button>
+  <button type="button" class="plain" id="panel-toggle" aria-expanded="false" aria-controls="panel">물량</button>
+  <input type="file" id="plan-file" accept="image/jpeg,image/png,image/webp" hidden>
+</header>
+
+<main>
+  <div class="stage">
+    <canvas id="scene" aria-label="3D 집 보기"></canvas>
+    <div id="hint"></div>
+    <div id="pad" hidden>
+      <button type="button" data-key="ArrowUp" aria-label="앞으로">▲</button>
+      <button type="button" data-key="ArrowLeft" aria-label="왼쪽으로 돌기">◀</button>
+      <button type="button" data-key="ArrowDown" aria-label="뒤로">▼</button>
+      <button type="button" data-key="ArrowRight" aria-label="오른쪽으로 돌기">▶</button>
+    </div>
+  </div>
+
+  <aside id="panel">
+    <section>
+      <h2>공간별 물량</h2>
+      <p class="note" id="plan-size"></p>
+      <table>
+        <thead><tr><th>공간</th><th>바닥 ㎡</th><th>벽 ㎡</th></tr></thead>
+        <tbody id="rooms-body"></tbody>
+        <tfoot><tr><td>합계</td><td id="total-area"></td><td id="total-wall"></td></tr></tfoot>
+      </table>
+      <p class="note">공간 이름을 누르면 그 방 안으로 들어갑니다. 벽 면적은 문과 창을 뺀 마감 면적입니다.</p>
+    </section>
+
+    <section>
+      <h2>평면도 읽기</h2>
+      <img id="plan-thumb" alt="올린 평면도" hidden>
+      <p class="msg" id="ai-msg">평면도 이미지를 올리면 Claude가 방, 문, 창을 읽어 3D로 만듭니다.</p>
+    </section>
+
+    <section>
+      <h2>평면 데이터</h2>
+      <p class="note">단위는 미터, 왼쪽 위가 원점입니다. 숫자를 고치고 적용하면 3D가 다시 만들어집니다.</p>
+      <textarea id="plan-json" spellcheck="false" aria-label="평면 데이터 JSON"></textarea>
+      <div class="row">
+        <button type="button" class="primary" id="apply-json">적용</button>
+        <button type="button" class="plain" id="load-sample">예시로 되돌리기</button>
+      </div>
+      <p class="msg" id="json-msg"></p>
+    </section>
+  </aside>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

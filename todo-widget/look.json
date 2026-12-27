@@ -1,0 +1,16 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "할 일과 짧은 메모 목록: 남은 개수, 항목마다 체크, 글로 추가, 완료한 것 지우기",
+  "asked": "none",
+  "theme": null,
+  "manner": null,
+  "play": false,
+  "build": "groceries",
+  "ideas": [
+    {"name": "남은 개수와 목록", "body": "list: 남은 개수가 머리, 아래로 체크 줄", "move": "colors", "holds": "빈 고리는 남은 일, 채운 체크는 끝낸 일", "own": false, "ground": "#1E4FA3 #163A78 #CFE0FF, dark #10284F #1B3A6B #A9C6FF", "rows": "고리, 15 글자 한두 줄", "fit": 5, "calm": false},
+    {"name": "진행 막대", "body": "level: 끝낸 비율 막대 위에 개수, 아래 줄", "move": "level", "holds": "막대 길이가 끝낸 몫", "own": false, "ground": "#0F5C4A #0B4638 #BDF0DD, dark #0A2F27 #134A3C #8FE0C4", "rows": "체크박스와 글자 한 줄", "fit": 4, "calm": false},
+    {"name": "점 묶음", "body": "count: 큰 숫자 옆에 항목마다 점 하나", "move": "dots", "holds": "채운 점은 끝낸 일, 옅은 점은 남은 일", "own": false, "ground": "#5B3FA8 #46308A #E2D6FF, dark #2A1D55 #3B2A73 #C9B8FF", "rows": "점, 글자 한 줄", "fit": 3, "calm": false},
+    {"name": "글자와 상자", "body": "list: 조용한 제목, 상자 하나에 줄", "move": "keys", "holds": "줄마다 체크 상태", "own": false, "ground": "#F4F1EA #E7E2D6 #2B2A27, dark #1C1B19 #2A2926 #E9E4D8", "rows": "체크박스, 글자 한 줄", "fit": 4, "calm": true}
+  ]
+}

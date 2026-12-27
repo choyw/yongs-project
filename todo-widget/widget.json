@@ -1,0 +1,18 @@
+{"harness": "2.0", "platform": "android", 
+  "name": "할 일 메모",
+  "prompt": "핸드폰 위젯 만들자. 안드로이드, 할 일 / 메모: 체크리스트나 짧은 메모를 보여줍니다.",
+  "look": {
+    "level": 3,
+    "style": "남은 개수와 목록",
+    "move": "colors",
+    "idea": "남은 할 일 개수와 체크할 목록",
+    "hero": "남은 개수, 아래로 체크 줄",
+    "archetype": "color-coded list",
+    "palette": "light yellow",
+    "type": "SemiBold 머리, Medium 줄"
+  },
+  "hosts": [],
+  "connector": null,
+  "input": {"action": "add", "hint": "할 일이나 메모 입력", "sample": "우유 사기", "share": true},
+  "updates": []
+}

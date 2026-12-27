@@ -1,0 +1,16 @@
+{
+  "level": 2,
+  "use": "office",
+  "core": "놓치면 안 되는 일: 지났거나 오늘 마감인 것이 맨 위, 줄마다 날짜와 D-day, 메일·일정에서 챙길 일과 직접 적은 할 일, 체크, 글로 추가, 완료 지우기, 회사 표지",
+  "asked": "알파플러스 로고가 들어가게, 내 워크허브(웹앱)와 동일한 컨셉으로: 미색 바탕, 흰 카드, 남색 버튼, 금색 D-day. 놓치거나 까먹는 일이 없는 강력 위젯",
+  "theme": null,
+  "manner": null,
+  "play": false,
+  "build": "groceries",
+  "ideas": [
+    {"name": "챙길 것 목록", "body": "list: 표지와 남은 개수가 머리, 아래로 날짜 붙은 체크 줄", "move": "tag", "holds": "줄마다 D-day 꼬리표, 급한 것은 금색", "own": true, "ground": "#F3F1EC #FFFFFF #2F4A68 #8A5A0B, dark #1B2430 #263242 #A9C4E4 #E3B95B", "rows": "체크, 제목, 아래에 D-day와 날짜", "fit": 5, "calm": false},
+    {"name": "마감 판", "body": "count: 오늘까지 개수 판 옆에 목록", "move": "plate", "holds": "판이 오늘까지 챙길 개수", "own": true, "ground": "#F3F1EC #F5EAD3 #2F4A68 #8A5A0B, dark #1B2430 #4A3B1C #A9C4E4 #E3B95B", "rows": "체크와 제목 한 줄", "fit": 4, "calm": false},
+    {"name": "주간 점", "body": "next: 7일 점 위에 다음 할 일", "move": "dots", "holds": "점마다 그날 마감 수", "own": true, "ground": "#F3F1EC #FFFFFF #2F4A68 #8A5A0B, dark #1B2430 #263242 #A9C4E4 #E3B95B", "rows": "날짜, 제목", "fit": 3, "calm": false},
+    {"name": "글자와 카드", "body": "list: 조용한 제목, 흰 카드 하나에 줄", "move": "keys", "holds": "줄마다 체크 상태", "own": true, "ground": "#F3F1EC #FFFFFF #2F4A68 #8A5A0B, dark #1B2430 #263242 #A9C4E4 #E3B95B", "rows": "체크, 제목 한 줄", "fit": 4, "calm": true}
+  ]
+}

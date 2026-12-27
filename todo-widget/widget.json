@@ -1,0 +1,42 @@
+{
+ "harness": "2.0",
+ "platform": "android",
+ "name": "할 일 메모",
+ "prompt": "핸드폰 위젯 만들자. 안드로이드, 할 일 / 메모: 체크리스트나 짧은 메모를 보여줍니다. Change: 클로드 듀엣이랑 연동해서 듀에싱 리마인드 해주는 모든 걸 위젯에 연동시켜줘 Change: 알파플러스 로고가 들어가게 해주고 내 워크허브(웹앱)랑도 연동시켜 동일한 컨셉으로 만들어줘 구글 캘린더랑도 연동시켜줘. 놓치거나 까먹는 일이 절대 없는 강력 위젯을 만들고 싶어. 마감일과 D-day, 오늘·내일 일정, 매일 아침 정리.",
+ "look": {
+  "level": 2,
+  "style": "마감 판",
+  "move": "plate",
+  "idea": "오늘까지 챙길 일과 남은 할 일",
+  "hero": "오늘까지 개수 판, 아래로 D-day 줄",
+  "archetype": "color-coded list",
+  "palette": "워크허브: 미색, 흰 카드, 남색, 금색",
+  "type": "Bold 머리, SemiBold 줄"
+ },
+ "hosts": [],
+ "connector": null,
+ "feed": true,
+ "input": {
+  "action": "add",
+  "hint": "할 일이나 메모 입력",
+  "sample": "우유 사기",
+  "share": true
+ },
+ "updates": [
+  {
+   "kind": "clock",
+   "origin": "inferred",
+   "every": 1440
+  },
+  {
+   "kind": "routine",
+   "origin": "inferred",
+   "cron": "CRON_TZ=Asia/Ho_Chi_Minh 11 7 * * *",
+   "reads": [
+    "Gmail",
+    "Google Calendar",
+    "Microsoft 365"
+   ]
+  }
+ ]
+}
